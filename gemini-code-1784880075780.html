@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes"/>
+  <title>Likhit Japa - Custom Name Chanting Engine</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Rozha+One&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #030712;
+      color: #f9fafb;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-container {
+      width: 95%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    /* Top Dashboard */
+    .dashboard {
+      width: 100%;
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: 20px;
+      padding: 1.2rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 0 25px rgba(234, 179, 8, 0.15);
+      backdrop-filter: blur(8px);
+    }
+
+    .counter-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .counter-label {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .counter-val {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #fbbf24;
+      text-shadow: 0 0 15px rgba(251, 191, 36, 0.5);
+    }
+
+    .progress-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .progress-val {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #38bdf8;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    .controls-group {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .selector select {
+      background: #1f2937;
+      color: #fbbf24;
+      border: 1px solid #eab308;
+      padding: 0.6rem 1rem;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .add-btn {
+      background: rgba(234, 179, 8, 0.15);
+      color: #fbbf24;
+      border: 1px solid #eab308;
+      padding: 0.6rem 1rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .add-btn:hover {
+      background: rgba(234, 179, 8, 0.3);
+      box-shadow: 0 0 10px rgba(234, 179, 8, 0.3);
+    }
+
+    /* Canvas Frame Container */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      background: #090d16;
+      border-radius: 24px;
+      border: 2px solid rgba(234, 179, 8, 0.3);
+      overflow: hidden;
+      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.95);
+      cursor: crosshair;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .zoom-hint {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.4);
+      pointer-events: none;
+    }
+
+    .status-bar {
+      font-size: 1rem;
+      color: #9ca3af;
+      height: 24px;
+    }
+
+    /* Modal Dialog for Custom Name Creation */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: #111827;
+      border: 1px solid #eab308;
+      border-radius: 20px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      box-shadow: 0 0 30px rgba(234, 179, 8, 0.25);
+    }
+
+    .modal-title {
+      font-size: 1.3rem;
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    .modal-input {
+      background: #1f2937;
+      border: 1px solid #374151;
+      color: #ffffff;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: #eab308;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+    }
+
+    .btn-cancel {
+      background: #374151;
+      color: #9ca3af;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background: #eab308;
+      color: #000000;
+      font-weight: 700;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="dashboard">
+      <div class="counter-group">
+        <span class="counter-label">Chant Count</span>
+        <span class="counter-val" id="chant-count">0</span>
+      </div>
+
+      <div class="progress-group">
+        <span class="counter-label">Trace Progress</span>
+        <span class="progress-val" id="progress-val">0%</span>
+      </div>
+
+      <div class="controls-group">
+        <div class="selector">
+          <select id="name-selector">
+            <optgroup label="Devanagari (हिन्दी)" id="opt-hindi">
+              <option value="श्री राम">श्री राम (Shree Ram)</option>
+              <option value="श्री राधा">श्री राधा (Shree Radha)</option>
+              <option value="श्री यमुना जी">श्री यमुना जी (Shree Yamune)</option>
+              <option value="साम्ब सदाशिव">साम्ब सदाशिव (Samba Sadashiv)</option>
+              <option value="श्री कृष्णा">श्री कृष्णा (Shree Krishna)</option>
+              <option value="ॐ नमः शिवाय">ॐ नमः शिवाय (Om Namah Shivaya)</option>
+            </optgroup>
+            <optgroup label="English" id="opt-english">
+              <option value="Shree Ram">Shree Ram</option>
+              <option value="Shree Radha">Shree Radha</option>
+              <option value="Shree Yamune">Shree Yamune</option>
+              <option value="Samba Sadashiv">Samba Sadashiv</option>
+              <option value="Shree Krishna">Shree Krishna</option>
+            </optgroup>
+            <optgroup label="Custom Names" id="opt-custom">
+              <!-- Dynamically populated from localStorage -->
+            </optgroup>
+          </select>
+        </div>
+
+        <button class="add-btn" id="open-modal-btn">+ Add Name</button>
+      </div>
+    </div>
+
+    <!-- Canvas Frame -->
+    <div class="canvas-container" id="canvas-frame">
+      <canvas id="japa-canvas"></canvas>
+      <div class="zoom-hint">Scroll mouse wheel or pinch to Zoom</div>
+    </div>
+
+    <div class="status-bar" id="status">Pass pointer over [START] gate to begin</div>
+  </div>
+
+  <!-- Custom Name Input Modal -->
+  <div class="modal-overlay" id="custom-modal">
+    <div class="modal-card">
+      <div class="modal-title">Add Sacred Chanting Name</div>
+      <input type="text" id="custom-name-input" class="modal-input" placeholder="e.g. ॐ नमो नारायणाय or Hare Krishna" autocomplete="off" />
+      <div class="modal-actions">
+        <button class="btn-cancel" id="close-modal-btn">Cancel</button>
+        <button class="btn-save" id="save-name-btn">Save Name</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('japa-canvas');
+    const ctx = canvas.getContext('2d');
+    const frame = document.getElementById('canvas-frame');
+    const chantCounter = document.getElementById('chant-count');
+    const progressDisplay = document.getElementById('progress-val');
+    const nameSelector = document.getElementById('name-selector');
+    const statusText = document.getElementById('status');
+
+    // Modal elements
+    const customModal = document.getElementById('custom-modal');
+    const openModalBtn = document.getElementById('open-modal-btn');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const saveNameBtn = document.getElementById('save-name-btn');
+    const customNameInput = document.getElementById('custom-name-input');
+    const customOptGroup = document.getElementById('opt-custom');
+
+    let chantCount = 0;
+    let particles = [];
+    let strokeTrail = [];
+    
+    // Scale and Zoom Settings
+    let scale = 1.0;
+    const minScale = 0.6;
+    const maxScale = 2.5;
+
+    // Gate Flow State Machine
+    let hasStarted = false;
+    let isCompleted = false;
+    let startGate = { x: 0, y: 0, radius: 22 };
+    let endGate = { x: 0, y: 0, radius: 22 };
+    let totalTargetDistance = 1;
+
+    function setupCanvas() {
+      const rect = frame.getBoundingClientRect();
+      canvas.width = rect.width * 2;
+      canvas.height = rect.height * 2;
+      ctx.scale(2, 2);
+      updateGateCoordinates();
+    }
+
+    // Set Start & End Gate Positions based on Name Text Dimensions
+    function updateGateCoordinates() {
+      const w = frame.clientWidth;
+      const h = frame.clientHeight;
+
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = w;
+      offCanvas.height = h;
+      const offCtx = offCanvas.getContext('2d');
+
+      const selectedName = nameSelector.value;
+      const isDevanagari = selectedName.match(/[\u0900-\u097F]/);
+
+      offCtx.save();
+      offCtx.translate(w / 2, h / 2);
+      offCtx.scale(scale, scale);
+      offCtx.font = isDevanagari ? "800 75px 'Yatra One', serif" : "900 80px 'Rozha One', serif";
+      offCtx.textAlign = 'center';
+      offCtx.textBaseline = 'middle';
+      
+      const metrics = offCtx.measureText(selectedName);
+      const textWidth = metrics.width;
+
+      offCtx.restore();
+
+      // Start Gate placed at top-left of the written phrase
+      startGate.x = Math.max(40, (w / 2) - (textWidth * scale / 2) - 30);
+      startGate.y = (h / 2) - (35 * scale);
+
+      // End Gate placed at bottom-right of the written phrase
+      endGate.x = Math.min(w - 40, (w / 2) + (textWidth * scale / 2) + 30);
+      endGate.y = (h / 2) + (35 * scale);
+
+      // Direct distance between gates for progress ratio
+      totalTargetDistance = Math.hypot(endGate.x - startGate.x, endGate.y - startGate.y);
+
+      resetChantFlow();
+    }
+
+    function resetChantFlow() {
+      hasStarted = false;
+      isCompleted = false;
+      strokeTrail = [];
+      progressDisplay.textContent = "0%";
+      statusText.textContent = "Pass pointer over [START] gate to begin";
+    }
+
+    // Sparkle Burst Effects
+    class Sparkle {
+      constructor(x, y, color = '#fbbf24') {
+        this.x = x;
+        this.y = y;
+        this.vx = (Math.random() - 0.5) * 6;
+        this.vy = (Math.random() - 0.5) * 6;
+        this.alpha = 1;
+        this.size = Math.random() * 4 + 2;
+        this.color = color;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= 0.025;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.alpha);
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Main Canvas Render Loop
+    function renderLoop() {
+      const w = frame.clientWidth;
+      const h = frame.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const selectedName = nameSelector.value;
+      const isDevanagari = selectedName.match(/[\u0900-\u097F]/);
+      const fontStr = isDevanagari ? "800 75px 'Yatra One', serif" : "900 80px 'Rozha One', serif";
+
+      // 1. Draw Background Pre-written Name Template
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(scale, scale);
+      ctx.font = fontStr;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      
+      if (hasStarted) {
+        ctx.strokeStyle = '#eab308';
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = '#eab308';
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+      } else {
+        ctx.strokeStyle = 'rgba(234, 179, 8, 0.25)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      }
+      
+      ctx.lineWidth = 3;
+      ctx.strokeText(selectedName, 0, 0);
+      ctx.fillText(selectedName, 0, 0);
+      ctx.restore();
+
+      // 2. Draw Start Gate
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(startGate.x, startGate.y, startGate.radius, 0, Math.PI * 2);
+      ctx.fillStyle = hasStarted ? '#22c55e' : '#eab308';
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.fill();
+      ctx.fillStyle = '#000000';
+      ctx.font = "bold 11px system-ui";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText("START", startGate.x, startGate.y);
+      ctx.restore();
+
+      // 3. Draw End Gate
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(endGate.x, endGate.y, endGate.radius, 0, Math.PI * 2);
+      ctx.fillStyle = hasStarted ? '#f59e0b' : 'rgba(245, 158, 11, 0.4)';
+      ctx.shadowBlur = hasStarted ? 20 : 0;
+      ctx.shadowColor = '#f59e0b';
+      ctx.fill();
+      ctx.fillStyle = '#000000';
+      ctx.font = "bold 11px system-ui";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText("END", endGate.x, endGate.y);
+      ctx.restore();
+
+      // 4. Render Active Hover Line Trail
+      if (strokeTrail.length > 1) {
+        ctx.save();
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = '#38bdf8';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(strokeTrail[0].x, strokeTrail[0].y);
+        for (let i = 1; i < strokeTrail.length; i++) {
+          const xc = (strokeTrail[i].x + strokeTrail[i - 1].x) / 2;
+          const yc = (strokeTrail[i].y + strokeTrail[i - 1].y) / 2;
+          ctx.quadraticCurveTo(strokeTrail[i - 1].x, strokeTrail[i - 1].y, xc, yc);
+        }
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 5. Render Sparkle Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw();
+        if (particles[i].alpha <= 0) particles.splice(i, 1);
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // --- POINTER TRAVERSAL & STRICT COUNTER INCREMENT ---
+
+    function getPointerPos(e) {
+      const rect = frame.getBoundingClientRect();
+      return {
+        x: (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left,
+        y: (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top
+      };
+    }
+
+    frame.addEventListener('pointermove', (e) => {
+      if (isCompleted) return; // Lock inputs during completion reset animation
+
+      const pos = getPointerPos(e);
+      
+      // 1. Check Start Gate Hit
+      const distToStart = Math.hypot(pos.x - startGate.x, pos.y - startGate.y);
+      if (distToStart < startGate.radius + 10 && !hasStarted) {
+        hasStarted = true;
+        strokeTrail = [pos];
+        spawnParticles(startGate.x, startGate.y, 10, '#22c55e');
+        statusText.textContent = "Chant active! Hover across the name toward [END]";
+      }
+
+      // 2. Accumulate Trail & Check End Gate Hit
+      if (hasStarted) {
+        strokeTrail.push(pos);
+        if (Math.random() < 0.4) spawnParticles(pos.x, pos.y, 1);
+
+        // Calculate progress percentage
+        const currentDistFromStart = Math.hypot(pos.x - startGate.x, pos.y - startGate.y);
+        let progressPct = Math.min(99, Math.round((currentDistFromStart / totalTargetDistance) * 100));
+        progressDisplay.textContent = `${progressPct}%`;
+
+        // Check End Gate Hit
+        const distToEnd = Math.hypot(pos.x - endGate.x, pos.y - endGate.y);
+        if (distToEnd < endGate.radius + 10 && strokeTrail.length > 8) {
+          executeChantIncrement();
+        }
+      }
+    });
+
+    // Exactly 1 completion = 1 count increment
+    function executeChantIncrement() {
+      isCompleted = true;
+      chantCount++;
+      chantCounter.textContent = chantCount;
+      progressDisplay.textContent = "100%";
+      statusText.textContent = `✨ Blessed! Chant "${nameSelector.value}" Completed (+1)`;
+
+      // Burst Explosion
+      const w = frame.clientWidth;
+      const h = frame.clientHeight;
+      for (let i = 0; i < 90; i++) {
+        particles.push(new Sparkle(w / 2 + (Math.random() - 0.5) * 280, h / 2 + (Math.random() - 0.5) * 120, '#fef08a'));
+      }
+
+      // Reset for next chant after 500ms
+      setTimeout(() => {
+        resetChantFlow();
+      }, 500);
+    }
+
+    function spawnParticles(x, y, count, color = '#fbbf24') {
+      for (let i = 0; i < count; i++) {
+        particles.push(new Sparkle(x, y, color));
+      }
+    }
+
+    // --- CUSTOM NAME MANAGER (LOCALSTORAGE) ---
+
+    function loadCustomNames() {
+      const saved = JSON.parse(localStorage.getItem('custom_japa_names') || '[]');
+      customOptGroup.innerHTML = '';
+      saved.forEach(name => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        customOptGroup.appendChild(option);
+      });
+    }
+
+    function saveCustomName(name) {
+      if (!name || name.trim().length === 0) return;
+      const cleanName = name.trim();
+      const saved = JSON.parse(localStorage.getItem('custom_japa_names') || '[]');
+      
+      if (!saved.includes(cleanName)) {
+        saved.push(cleanName);
+        localStorage.setItem('custom_japa_names', JSON.stringify(saved));
+        loadCustomNames();
+      }
+      
+      nameSelector.value = cleanName;
+      updateGateCoordinates();
+    }
+
+    // Modal Events
+    openModalBtn.addEventListener('click', () => { customModal.classList.add('active'); customNameInput.focus(); });
+    closeModalBtn.addEventListener('click', () => { customModal.classList.remove('active'); customNameInput.value = ''; });
+    saveNameBtn.addEventListener('click', () => {
+      saveCustomName(customNameInput.value);
+      customModal.classList.remove('active');
+      customNameInput.value = '';
+    });
+
+    // --- SCROLL / PINCH ZOOM HANDLERS ---
+
+    frame.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.deltaY < 0) {
+        scale = Math.min(maxScale, scale + 0.1);
+      } else {
+        scale = Math.max(minScale, scale - 0.1);
+      }
+      updateGateCoordinates();
+    }, { passive: false });
+
+    nameSelector.addEventListener('change', updateGateCoordinates);
+    window.addEventListener('resize', setupCanvas);
+
+    // Initial Startup
+    loadCustomNames();
+    setTimeout(() => {
+      setupCanvas();
+      renderLoop();
+    }, 100);
+  </script>
+</body>
+</html>
