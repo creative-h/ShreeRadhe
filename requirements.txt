@@ -1,0 +1,27 @@
+# Radha Chanting and Meditation Counter - Requirements
+
+# Core dependencies
+SpeechRecognition==3.10.0
+pyaudio==0.2.13
+
+# Audio processing
+numpy==1.24.3
+sounddevice==0.4.6
+soundfile==0.12.1
+
+# SVG generation
+svgwrite==1.4.3
+
+# Image export (optional)
+cairosvg==2.7.0
+
+# UI
+gradio==4.0.0
+
+# Database (built-in sqlite3, no external dependency needed)
+
+# Testing
+pytest==7.4.0
+
+# Utilities
+python-dateutil==2.8.2

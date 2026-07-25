@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trail Animation Test</title>
+    <link rel="stylesheet" href="handwriting-canvas.css">
+</head>
+<body>
+    <div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+        <h1>Trail Animation Test</h1>
+        <p>Test the interactive pen-trail handwriting animation engine.</p>
+        
+        <div class="handwriting-canvas-container">
+            <canvas id="handwritingCanvas" class="handwriting-canvas"></canvas>
+            <div id="animationStatus" class="animation-status"></div>
+        </div>
+        
+        <div class="trail-effect-selector">
+            <button class="trail-effect-btn active" data-effect="meditation">Meditation</button>
+            <button class="trail-effect-btn" data-effect="glow">Glow</button>
+            <button class="trail-effect-btn" data-effect="sparkle">Sparkle</button>
+            <button class="trail-effect-btn" data-effect="ink">Ink</button>
+            <button class="trail-effect-btn" data-effect="off">Off</button>
+        </div>
+        
+        <div class="trail-control-group">
+            <label>Trail Length: <span id="trailLengthValue">30</span></label>
+            <input type="range" id="trailLength" min="5" max="100" value="30">
+        </div>
+        
+        <div class="trail-control-group">
+            <label>Trail Intensity: <span id="trailIntensityValue">70</span></label>
+            <input type="range" id="trailIntensity" min="0" max="100" value="70">
+        </div>
+        
+        <div class="trail-control-group">
+            <label>Glow Amount: <span id="glowAmountValue">20</span></label>
+            <input type="range" id="glowAmount" min="0" max="50" value="20">
+        </div>
+        
+        <div class="trail-control-group">
+            <label>Writing Speed: <span id="writingSpeedValue">1.0</span></label>
+            <input type="range" id="writingSpeed" min="0.5" max="3.0" step="0.1" value="1.0">
+        </div>
+        
+        <div class="test-animation-buttons">
+            <button class="test-animation-btn english" id="testEnglish">Test English: Radha</button>
+            <button class="test-animation-btn hindi" id="testHindi">Test Hindi: राधा</button>
+        </div>
+        
+        <div class="trail-control-group">
+            <label>
+                <input type="checkbox" id="debugMode"> Debug Mode
+            </label>
+        </div>
+        
+        <div class="trail-control-group">
+            <label>
+                <input type="checkbox" id="showPathDebugging"> Show Path Debugging
+            </label>
+        </div>
+        
+        <div id="debugPanel" class="debug-panel">
+            <div class="debug-row">
+                <span class="debug-label">Canvas:</span>
+                <span class="debug-value" id="debugCanvas">-</span>
+            </div>
+            <div class="debug-row">
+                <span class="debug-label">FPS:</span>
+                <span class="debug-value" id="debugFPS">-</span>
+            </div>
+            <div class="debug-row">
+                <span class="debug-label">Path Points:</span>
+                <span class="debug-value" id="debugPathPoints">-</span>
+            </div>
+            <div class="debug-row">
+                <span class="debug-label">Progress:</span>
+                <span class="debug-value" id="debugProgress">-</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="handwriting-trail.js"></script>
+    <script>
+        // Initialize canvas
+        const canvas = new HandwritingTrailCanvas('handwritingCanvas', {
+            trailEffect: 'meditation',
+            trailLength: 30,
+            trailIntensity: 0.7,
+            glowAmount: 20,
+            writingSpeed: 1.0,
+            fontSize: 48,
+            strokeWidth: 3,
+            strokeStyle: '#2C3E50',
+            backgroundColor: '#F8F9FA',
+            penTipStyle: 'softGlow'
+        });
+
+        // UI Controls
+        const effectButtons = document.querySelectorAll('.trail-effect-btn');
+        effectButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                effectButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                canvas.setTrailEffect(btn.dataset.effect);
+            });
+        });
+
+        // Sliders
+        document.getElementById('trailLength').addEventListener('input', (e) => {
+            const value = parseInt(e.target.value);
+            document.getElementById('trailLengthValue').textContent = value;
+            canvas.setTrailLength(value);
+        });
+
+        document.getElementById('trailIntensity').addEventListener('input', (e) => {
+            const value = parseInt(e.target.value);
+            document.getElementById('trailIntensityValue').textContent = value;
+            canvas.setTrailIntensity(value / 100);
+        });
+
+        document.getElementById('glowAmount').addEventListener('input', (e) => {
+            const value = parseInt(e.target.value);
+            document.getElementById('glowAmountValue').textContent = value;
+            canvas.setGlowAmount(value);
+        });
+
+        document.getElementById('writingSpeed').addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            document.getElementById('writingSpeedValue').textContent = value.toFixed(1);
+            canvas.setWritingSpeed(value);
+        });
+
+        // Test buttons
+        document.getElementById('testEnglish').addEventListener('click', () => {
+            canvas.clear();
+            canvas.animateText('Radha', 'english', 'single');
+            showStatus('Animating: Radha (English)', 'animating');
+        });
+
+        document.getElementById('testHindi').addEventListener('click', () => {
+            canvas.clear();
+            canvas.animateText('राधा', 'hindi', 'single');
+            showStatus('Animating: राधा (Hindi)', 'animating');
+        });
+
+        // Debug controls
+        document.getElementById('debugMode').addEventListener('change', (e) => {
+            canvas.setDebugMode(e.target.checked);
+            document.getElementById('debugPanel').classList.toggle('visible', e.target.checked);
+        });
+
+        document.getElementById('showPathDebugging').addEventListener('change', (e) => {
+            canvas.setShowPathDebugging(e.target.checked);
+        });
+
+        // Animation status
+        canvas.canvas.addEventListener('animationComplete', () => {
+            showStatus('Animation Complete', 'complete');
+        });
+
+        function showStatus(message, type) {
+            const status = document.getElementById('animationStatus');
+            status.textContent = message;
+            status.className = 'animation-status visible ' + type;
+            
+            setTimeout(() => {
+                status.classList.remove('visible');
+            }, 2000);
+        }
+
+        // Debug panel updates
+        setInterval(() => {
+            if (canvas.debugMode) {
+                document.getElementById('debugCanvas').textContent = 
+                    `${canvas.width}x${canvas.height}`;
+                document.getElementById('debugFPS').textContent = canvas.fps;
+                document.getElementById('debugPathPoints').textContent = 
+                    canvas.currentPath ? canvas.currentPath.length : 0;
+                document.getElementById('debugProgress').textContent = 
+                    canvas.currentProgress.toFixed(1);
+            }
+        }, 100);
+    </script>
+</body>
+</html>

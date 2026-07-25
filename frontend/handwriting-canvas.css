@@ -1,0 +1,200 @@
+/**
+ * Handwriting Canvas Styles
+ * Styling for the trail animation canvas component
+ */
+
+.handwriting-canvas-container {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    background: #F8F9FA;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.handwriting-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+}
+
+/* Trail effect selector styles */
+.trail-effect-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+}
+
+.trail-effect-btn {
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+}
+
+.trail-effect-btn:hover {
+    background: #f0f0f0;
+}
+
+.trail-effect-btn.active {
+    background: #2C3E50;
+    color: white;
+    border-color: #2C3E50;
+}
+
+/* Slider controls */
+.trail-control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 8px 0;
+}
+
+.trail-control-group label {
+    font-size: 12px;
+    color: #666;
+    display: flex;
+    justify-content: space-between;
+}
+
+.trail-control-group input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+}
+
+/* Test buttons */
+.test-animation-buttons {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.test-animation-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.test-animation-btn.english {
+    background: #3498db;
+    color: white;
+}
+
+.test-animation-btn.english:hover {
+    background: #2980b9;
+}
+
+.test-animation-btn.hindi {
+    background: #e74c3c;
+    color: white;
+}
+
+.test-animation-btn.hindi:hover {
+    background: #c0392b;
+}
+
+/* Debug panel */
+.debug-panel {
+    background: #1e1e1e;
+    color: #00ff00;
+    padding: 12px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    margin-top: 8px;
+    display: none;
+}
+
+.debug-panel.visible {
+    display: block;
+}
+
+.debug-panel .debug-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px 0;
+}
+
+.debug-panel .debug-label {
+    color: #888;
+}
+
+.debug-panel .debug-value {
+    color: #00ff00;
+}
+
+/* Animation status indicator */
+.animation-status {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.animation-status.visible {
+    opacity: 1;
+}
+
+.animation-status.animating {
+    background: rgba(46, 204, 113, 0.9);
+}
+
+.animation-status.complete {
+    background: rgba(52, 152, 219, 0.9);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .handwriting-canvas-container {
+        height: 300px;
+    }
+
+    .trail-effect-selector {
+        flex-direction: column;
+    }
+
+    .test-animation-buttons {
+        flex-direction: column;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .handwriting-canvas-container {
+        background: #2C3E50;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .trail-effect-btn {
+        background: #3a3a3a;
+        color: #e0e0e0;
+        border-color: #555;
+    }
+
+    .trail-effect-btn:hover {
+        background: #4a4a4a;
+    }
+
+    .trail-effect-btn.active {
+        background: #5dade2;
+        color: white;
+        border-color: #5dade2;
+    }
+}
